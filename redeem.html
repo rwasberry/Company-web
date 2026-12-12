@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Raiwin · Code check</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07120d;color:#e8f4ea;font:16px/1.5 system-ui,sans-serif;padding:24px}
+main{width:min(560px,100%);background:#0d1f16;border:1px solid #1f4a33;border-radius:18px;padding:28px;box-shadow:0 20px 60px #0008}
+h1{margin:0 0 4px;font-size:22px}p.s{margin:0 0 18px;color:#8fb59f;font-size:14px}
+input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid #2c6a49;background:#06100b;color:#fff;font:600 18px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+input:focus{outline:2px solid #c6ff9a;outline-offset:2px}
+.res{margin-top:18px;padding:16px;border-radius:12px;border:1px solid #2c6a49;background:#0a1912;display:none}.res.on{display:block}
+.res.ok{border-color:#6bd48a}.res.bad{border-color:#e07a6a}.res.old{border-color:#e0b86a}
+.tag{display:inline-block;font:800 11px/1 system-ui;letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;border-radius:99px;margin-bottom:10px}
+.ok .tag{background:#6bd48a22;color:#8ff0a8}.bad .tag{background:#e07a6a22;color:#ff9c8c}.old .tag{background:#e0b86a22;color:#ffd58a}
+.res b{display:block;font-size:20px}.res span{color:#9fc3ac;font-size:14px;display:block;margin-top:4px}
+small{display:block;margin-top:18px;color:#6e9380;font-size:12px}
+</style></head><body><main>
+<h1>Perk code check</h1><p class="s">Paste a code from a client’s inquiry to see what it is worth and when it’s valid.</p>
+<input id="c" placeholder="RW-D10-AB12-XY" autocomplete="off" spellcheck="false" autofocus>
+<div id="r" class="res" role="status" aria-live="polite"></div>
+<small>Codes carry their month, are valid until the end of that month plus a 7 day grace, and a new set is generated each month. This page runs in your browser only.</small>
+</main><script>
+const ANY='Any booked pack',S1='Silver or above',G1='Gold or above';
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const PERKS=[
+ {r:0,k:'BE1',b:'+1',u:'photo',t:'Bonus Edit',          d:'+1 extra edited photo from your shoot.',                       n:ANY,g:['photo'],w:1},
+ {r:0,k:'HLC',b:'3',u:'covers',t:'Story Covers',    d:'3 branded story-highlight covers for your profile.',           n:ANY,g:['design'],w:1},
+ {r:0,k:'SLS',b:'1',u:'shot list',t:'Shot-List Sheet',     d:'A custom one-page shot list for your shoot day.',              n:ANY,g:['plan'],w:1},
+ {r:0,k:'FTL',b:'12h',u:'reply',t:'Fast Lane',   d:'We reply to your inquiry first, within 12 hours.',             n:ANY,g:['service'],w:1},
+ {r:1,k:'BE3',b:'+3',u:'photos',t:'Triple Edit',         d:'+3 extra edited photos from your shoot.',                      n:ANY,g:['photo'],w:1},
+ {r:1,k:'DPS',b:'1',u:'poster',t:'Digital Poster',      d:'1 social-size poster designed from your shoot.',               n:ANY,g:['poster'],w:1},
+ {r:1,k:'BTS',b:'15s',u:'BTS clip',t:'BTS Clip',   d:'A 15-second behind-the-scenes clip of your shoot day.',        n:S1, g:['video'],w:1},
+ {r:1,k:'XRV',b:'+1',u:'revision',t:'Extra Revision',      d:'One extra revision round on your deliverables.',               n:ANY,g:['service'],w:1},
+ {r:2,k:'BE5',b:'+5',u:'photos',t:'Five Edits',    d:'+5 extra edited photos from your shoot.',                      n:ANY,g:['photo'],w:1},
+ {r:2,k:'RLS',b:'+1',u:'reel',t:'Bonus Reel',          d:'+1 short vertical video (15–30 s) cut from your footage.',     n:S1, g:['video'],w:1},
+ {r:2,k:'PRP',b:'A3',u:'print poster',t:'Print Poster',  d:'1 A3 poster design, print-ready. Printing not included.',      n:ANY,g:['poster'],w:1},
+ {r:2,k:'BSN',b:'1',u:'brand sheet',t:'Brand Snapshot',      d:'A one-page brand color and type guide.',                       n:ANY,g:['design'],w:1},
+ {r:3,k:'DRL',b:'+2',u:'reels',t:'Double Reel',         d:'+2 short vertical videos cut from your shoot footage.',        n:S1, g:['video'],w:1},
+ {r:3,k:'PTR',b:'3',u:'posters',t:'Poster Trio',         d:'3 poster designs built from your shoot.',                      n:S1, g:['poster'],w:1},
+ {r:3,k:'XHR',b:'+1h',u:'shoot time',t:'Extra Hour',    d:'+1 hour added to your shoot day, subject to availability.',    n:S1, g:['plan'],w:1},
+ {r:3,k:'CAL',b:'30',u:'day calendar',t:'30-Day Plan',     d:'A 30-day content calendar built around your brand.',           n:G1, g:['plan'],w:1},
+ {r:4,k:'D10',b:'10%',u:'off',t:'10% Off',             d:'10% off one Bronze, Silver or Gold pack. Up to $250 off.',     n:'Bronze, Silver or Gold',g:['disc'],w:5},
+ {r:4,k:'D15',b:'15%',u:'off',t:'15% Off Starter',     d:'15% off a Bronze or Silver pack. Up to $180 off.',             n:'Bronze or Silver',g:['disc'],w:3},
+ {r:4,k:'LNB',b:'3-in-1',u:'bundle',t:'Launch Bundle',       d:'+1 reel, +5 edits and 1 poster added to your pack.',           n:G1, g:['bundle'],w:2}
+];
+const SALT='RAIWIN-STUDIO-VAULT',moKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),MO=moKey();
+const chk=(k,s,mo)=>{let h=2166136261;for(const ch of SALT+'|'+mo+'|'+k+'|'+s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return AL[h%32]+AL[(h>>>5)%32]};
+const moChar=mo=>{const p=mo.split('-').map(Number);return AL[(p[0]*12+p[1])%32]};
+const monthEnd=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).getTime()-1};
+
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function check(raw){const m=raw.trim().toUpperCase().match(/^RW-([A-Z0-9]{3})-([A-Z0-9]{4})-([A-Z0-9]{2})$/);if(!m)return{s:'bad',t:'Not a Raiwin code',d:'Format should look like RW-D10-AB12-XY.'};
+ const k=m[1],s=m[2],c=m[3],p=PERKS.find(x=>x.k===k);if(!p)return{s:'bad',t:'Unknown perk',d:'No perk uses the key '+k+'.'};
+ const now=new Date();let hit=null;
+ for(let y=now.getFullYear()-2;y<=now.getFullYear()+1&&!hit;y++)for(let mo=1;mo<=12;mo++){const key=y+'-'+String(mo).padStart(2,'0');if(moChar(key)===s[0]&&chk(k,s,key)===c){hit=key;break}}
+ if(!hit)return{s:'bad',t:'Not a valid code',d:'The check characters don’t match any recent month, so this code wasn’t issued by the site.'};
+ const [y,mo]=hit.split('-').map(Number),end=new Date(y,mo,1).getTime()-1+7*864e5,label=new Date(y,mo-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const live=Date.now()<=end;return{s:live?'ok':'old',t:live?'Valid':'Expired',h:p.t,d:p.d+' Needs: '+p.n+'.',m:'Issued for '+label+' · valid through '+new Date(end).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}}
+$('#c').addEventListener('input',e=>{const v=e.target.value.trim(),r=$('#r');if(!v){r.className='res';return}const x=check(v);
+ r.className='res on '+x.s;r.innerHTML='<div class="tag">'+esc(x.t)+'</div>'+(x.h?'<b>'+esc(x.h)+'</b>':'')+'<span>'+esc(x.d)+'</span>'+(x.m?'<span>'+esc(x.m)+'</span>':'')});
+</script></body></html>
