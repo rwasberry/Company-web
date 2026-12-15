@@ -1,0 +1,33 @@
+RAIWIN STUDIO WEBSITE: WHAT TO UPLOAD TO GITHUB
+================================================
+
+Upload everything in this folder to the ROOT of your GitHub Pages repo,
+keeping the folders exactly as they are.
+
+  index.html        The main site (English)
+  es/index.html     Spanish
+  fr/index.html     French
+  zh/index.html     Chinese (Simplified)
+  ko/index.html     Korean
+  hubble.html       The Hubble telescope page
+  hubble/           Hubble code (hubble.js) and your shoot list (shoots.js)
+  work/             Placeholder project pages (project-01 to 04, archive-01 to 06)
+  og-image.jpg      Preview image shown when your link is shared
+  404.html          "Lost in space" page for broken links
+  space.html        Sends anyone with an old space.html link to the new home page
+
+KEEP IN YOUR REPO (not in this zip, already yours):
+  videos/           The 20 .mp4 clips the project cards play
+                    (bf-*.mp4, bmcc-*.mp4, misc-1 to 7.mp4, vb-*.mp4).
+                    Do not delete this folder.
+  CNAME             Created by GitHub when you set your custom domain. Leave it.
+
+SAFE TO DELETE from the repo if they're still there:
+  Old theme-roll files (the old index/roll page, under_da_sea.html and other
+  world pages) unless you still want them online.
+
+ADDING REAL WORK LATER
+  Hubble shoots:   put photos in hubble/photos/<shoot-name>/ and list them in
+                   hubble/shoots.js (instructions are at the top of that file).
+  Project pages:   replace the files in work/ with your real case studies,
+                   keeping the same file names.

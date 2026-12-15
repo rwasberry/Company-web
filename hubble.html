@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raiwin Studio · Hubble Feed | Photography, NYC</title>
+<meta name="description" content="Look through Raiwin Studio's telescope: every bright star is a photo shoot. Branding and content studio in New York.">
+<meta name="theme-color" content="#02030a">
+<style>
+  html,body{margin:0;height:100%;background:#02030a;color:#cfe0ff;font:500 14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .fallback{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+  .fallback a{color:#ffd58d}
+</style>
+</head>
+<body>
+<noscript><div class="fallback"><p>The telescope needs JavaScript turned on.</p><a href="index.html">← Back to Raiwin Studio</a></div></noscript>
+<div class="fallback" id="ended" hidden><p>Feed closed.</p><a href="index.html">← Back to Raiwin Studio</a></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="hubble/shoots.js"></script>
+<script src="hubble/hubble.js"></script>
+<script>
+(function(){
+  var back=function(){ /* closing the feed goes back to the space site */
+    try{ if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return} }catch(e){}
+    location.href='index.html';
+  };
+  if(!window.THREE||!window.RWHubble){document.getElementById('ended').hidden=false;document.querySelector('#ended p').textContent='Couldn’t reach the telescope. Check your connection and reload.';return}
+  window.RWHubble.open({onClose:back});
+})();
+</script>
+</body>
+</html>
